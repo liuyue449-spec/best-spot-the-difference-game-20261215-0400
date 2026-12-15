@@ -5,7 +5,8 @@
 [![reward](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/liuyue449-spec/best-spot-the-difference-game-20261215-0400/reward.svg)](https://make.fun/c/best-spot-the-difference-game-20261215-0400)
 
 An entry for the make.fun bounty
-[Make the best spot the difference game](https://make.fun/c/best-spot-the-difference-game-20261215-0400).
+[Make the best spot the difference game](https://make.fun/c/best-spot-the-difference-game-20261215-0400)
+([bounty page](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)).
 
 Every scene is painted twice — but the twin is never quite honest. Hunt down
 every hidden difference before the lanterns burn out.
