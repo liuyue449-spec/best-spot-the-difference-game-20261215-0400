@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twin Lanterns — Spot the Difference</title>
+<style>
+  :root{
+    --ink:#2b2118; --paper:#fff7e8; --paper2:#ffeecd; --accent:#e4572e;
+    --teal:#177e7a; --gold:#f2b234; --bad:#d64545; --panel:#fffdf6;
+    --shadow:0 10px 30px rgba(59,36,12,.25);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 15% -10%, #ffd98a55, transparent 60%),
+      radial-gradient(800px 500px at 90% 0%, #7fd1c455, transparent 55%),
+      linear-gradient(160deg,#2e1a47 0%,#57284f 45%,#8c3b3b 100%);
+    padding:14px 16px 20px;
+  }
+  #app{max-width:1220px;margin:0 auto}
+  header{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    background:linear-gradient(180deg,var(--paper),var(--paper2));
+    border:3px solid #3a2a1a;border-radius:18px;box-shadow:var(--shadow);
+    padding:10px 16px;
+  }
+  .logo{font-size:30px;line-height:1}
+  h1{font-size:26px;margin:0;letter-spacing:.4px}
+  h1 small{display:block;font-size:12.5px;font-weight:600;color:#8a6a45;letter-spacing:2.2px;text-transform:uppercase}
+  .hud{display:flex;gap:10px;align-items:stretch;margin-left:auto;flex-wrap:wrap}
+  .stat{
+    background:var(--panel);border:2px solid #e3cf9f;border-radius:12px;
+    padding:4px 12px;text-align:center;min-width:86px;
+  }
+  .stat b{display:block;font-size:21px;line-height:1.15}
+  .stat span{font-size:10.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#9a7b4f}
+  .stat.remain{background:#2e1a47;border-color:#2e1a47;color:#ffe9b8}
+  .stat.remain span{color:#c9a8e0}
+  .stat.remain b{font-size:24px}
+  #timerWrap{margin-top:12px;background:#00000055;border-radius:999px;height:16px;position:relative;overflow:hidden;border:2px solid #ffffff33}
+  #timerBar{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,var(--teal),#57c785);transition:width .2s linear}
+  #timerBar.low{background:linear-gradient(90deg,#d64545,#f28c28)}
+  #timerText{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px;letter-spacing:1px;text-shadow:0 1px 3px #000}
+  #stage{position:relative;margin-top:12px}
+  #panels{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .panelBox{
+    background:var(--paper);border:3px solid #3a2a1a;border-radius:16px;
+    padding:8px;box-shadow:var(--shadow);position:relative;
+  }
+  .panelBox.shake{animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}55%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
+  .panelTag{
+    position:absolute;top:14px;left:14px;z-index:3;background:#2e1a47;color:#ffe9b8;
+    font-size:11px;font-weight:800;letter-spacing:1.6px;padding:3px 10px;border-radius:999px;
+  }
+  canvas.scene{display:block;width:100%;height:auto;border-radius:10px;cursor:crosshair;background:#222}
+  #controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  button{
+    font:inherit;font-weight:800;cursor:pointer;border:3px solid #3a2a1a;border-radius:999px;
+    background:var(--gold);color:var(--ink);padding:9px 18px;box-shadow:0 4px 0 #3a2a1a;
+    transition:transform .06s, box-shadow .06s;
+  }
+  button:hover{transform:translateY(-1px);box-shadow:0 5px 0 #3a2a1a}
+  button:active{transform:translateY(3px);box-shadow:0 1px 0 #3a2a1a}
+  button:disabled{opacity:.45;cursor:default;transform:none}
+  button.ghost{background:var(--paper)}
+  button.teal{background:#57c7bd}
+  #message{margin-left:auto;color:#ffe9b8;font-weight:700;font-size:15px;text-shadow:0 1px 4px #0009;min-height:20px}
+  #dots{display:flex;gap:6px;align-items:center}
+  .dot{width:16px;height:16px;border-radius:50%;border:2.5px solid #ffe9b8;background:transparent}
+  .dot.found{background:var(--gold);border-color:#fff}
+  .overlay{
+    position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
+    background:rgba(30,16,48,.62);border-radius:16px;padding:18px;
+  }
+  .overlay[hidden]{display:none}
+  .card{
+    background:linear-gradient(180deg,var(--paper),var(--paper2));border:3px solid #3a2a1a;
+    border-radius:20px;box-shadow:var(--shadow);padding:12px 24px;max-width:840px;width:100%;
+    text-align:center;max-height:100%;overflow:auto;
+  }
+  .card h2{margin:0 0 4px;font-size:30px}
+  .card p{margin:4px auto 10px;max-width:620px;line-height:1.45;color:#5d4630}
+  #levelGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+  .levelBtn{
+    border:3px solid #3a2a1a;border-radius:14px;padding:7px 10px;background:var(--panel);
+    text-align:left;box-shadow:0 4px 0 #3a2a1a;
+  }
+  .levelBtn b{font-size:15.5px;display:block}
+  .levelBtn span{font-size:12px;color:#8a6a45;font-weight:700;line-height:1.35}
+  .levelBtn .stars{color:var(--gold);font-size:14px;letter-spacing:2px;text-shadow:0 1px 0 #b57e10}
+  .howto{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:13.5px;font-weight:700;color:#5d4630}
+  .howto i{font-style:normal;background:#2e1a47;color:#ffe9b8;border-radius:6px;padding:1px 7px}
+  .bigStars{font-size:44px;color:var(--gold);letter-spacing:8px;text-shadow:0 2px 0 #b57e10}
+  footer{color:#e8d5ff;font-size:12.5px;text-align:center;margin-top:12px;opacity:.85}
+  @media (max-width:760px){
+    #panels{grid-template-columns:1fr}
+    #levelGrid{grid-template-columns:1fr 1fr}
+    h1{font-size:21px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo" aria-hidden="true">🏮🏮</div>
+    <h1>Twin Lanterns<small>Spot the difference</small></h1>
+    <div class="hud">
+      <div class="stat"><b id="sceneName">Lantern Market</b><span>Scene</span></div>
+      <div class="stat"><b id="foundCount">0 / 5</b><span>Found</span></div>
+      <div class="stat remain"><b id="remainCount">5 left</b><span>Still hiding</span></div>
+      <div class="stat"><b id="score">0</b><span>Score</span></div>
+      <div class="stat"><b id="streak">×1</b><span>Streak</span></div>
+    </div>
+  </header>
+
+  <div id="timerWrap" aria-label="Time remaining">
+    <div id="timerBar"></div>
+    <div id="timerText">1:30</div>
+  </div>
+
+  <div id="stage">
+    <div id="panels">
+      <div class="panelBox" id="boxLeft">
+        <div class="panelTag">ORIGINAL</div>
+        <canvas class="scene" id="panelLeft" width="560" height="420"
+          aria-label="Original picture. Click a difference here or on the twin."></canvas>
+      </div>
+      <div class="panelBox" id="boxRight">
+        <div class="panelTag">TWIN</div>
+        <canvas class="scene" id="panelRight" width="560" height="420"
+          aria-label="Twin picture with differences hidden in it."></canvas>
+      </div>
+    </div>
+
+    <div class="overlay" id="menuOverlay">
+      <div class="card">
+        <h2>🏮 Twin Lanterns 🏮</h2>
+        <p>Every scene is painted twice — but the twin is never quite honest.
+           Find every difference before the lanterns burn out.
+           Wrong guess: <b>−5 seconds</b>. Streaks multiply your score.</p>
+        <div id="levelGrid"></div>
+        <div class="howto">
+          <span>🖱️ Click either picture</span>
+          <span><i>←↑↓→</i> + <i>Enter</i> keyboard ring</span>
+          <span><i>H</i> hint</span><span><i>M</i> magnifier</span><span><i>P</i> pause</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="endOverlay" hidden>
+      <div class="card">
+        <h2 id="endTitle">Scene cleared!</h2>
+        <div class="bigStars" id="endStars">★★★</div>
+        <p id="endText"></p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button id="againBtn" class="ghost">↻ Play again</button>
+          <button id="nextBtn">Next scene →</button>
+          <button id="menuBtn" class="teal">All scenes</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="pauseOverlay" hidden>
+      <div class="card">
+        <h2>⏸ Paused</h2>
+        <p>The lanterns wait. No peeking — the pictures are covered.</p>
+        <button id="resumeBtn">▶ Keep hunting</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <button id="hintBtn">💡 Hint <span id="hintCount">(3)</span></button>
+    <button id="lensBtn" class="ghost">🔍 Magnifier: off</button>
+    <button id="pauseBtn" class="ghost">⏸ Pause</button>
+    <button id="restartBtn" class="ghost">↻ Restart</button>
+    <button id="scenesBtn" class="ghost">🗂 Scenes</button>
+    <button id="soundBtn" class="ghost">🔊 Sound</button>
+    <div id="dots" aria-label="Differences found"></div>
+    <div id="message" role="status" aria-live="polite"></div>
+  </div>
+
+  <footer>Six hand-painted scenes · 5→10 differences · hints, streaks and a ticking lantern clock. Keyboard: arrows + Enter, H hint, M magnifier, P pause.</footer>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
